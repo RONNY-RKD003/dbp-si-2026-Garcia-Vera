@@ -139,12 +139,16 @@
           usuarios.forEach((usuario) => {
             const div = document.createElement("div");
             div.className = "usuario";
-            div.innerHTML = `
-      <strong>${usuario.nombre}</strong><br>
-      Edad: ${usuario.edad}<br>
-      Correo: ${usuario.correo}<br>
-      Fecha: ${usuario.fecha_registro}
-      `;
+            const titulo = document.createElement("strong");
+            titulo.textContent = usuario.nombre;
+            div.append(titulo);
+            [
+              `Edad: ${usuario.edad}`,
+              `Correo: ${usuario.correo}`,
+              `Fecha: ${usuario.fecha_registro}`,
+            ].forEach((texto) => {
+              div.append(document.createElement("br"), texto);
+            });
             listaUsuarios.appendChild(div);
           });
         } catch (error) {
