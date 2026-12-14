@@ -15,10 +15,8 @@ Pratica en la que se realizo un programa elcual permitia registrar usuarios desd
 
 ## Instrucciones de ejecución (Node.js)
 
-1. Entra a la carpeta del proyecto:
-   
+1. Entra a la carpeta del proyecto: 
 2. CRTL+Ñ : Para cceder a la terminal.
-
 3. npm install : Para descargar e instalar paquetes o librerías de JavaScript y sus dependencias en el proyecto.
-
 4. node server.js : Para iniciar el servidor.
+
