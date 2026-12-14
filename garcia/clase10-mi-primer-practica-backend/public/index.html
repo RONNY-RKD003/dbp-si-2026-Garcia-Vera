@@ -6,7 +6,7 @@
     <style>
       body {
         font-family: Arial, sans-serif;
-        background-color: #f4f6f8;
+        background-color: #000000;
         margin: 0;
         padding: 40px;
       }
@@ -66,12 +66,15 @@
           type="text"
           id="nombre"
           placeholder="Nombre completo"
+          minlength="3"
           required
         />
         <input
           type="number"
           id="edad"
-          placeholder="Edad"
+          placeholder="Edad (1 - 100)"
+          min="1"
+          max="120"
           required
         />
         <input
@@ -83,7 +86,8 @@
         <input
           type="password"
           id="password"
-          placeholder="Contraseña"
+          placeholder="Contraseña (mínimo 6 caracteres)"
+          minlength="6"
           required
         />
         <button type="submit">Registrar usuario</button>
@@ -96,18 +100,28 @@
       const formulario = document.getElementById("formularioRegistro");
       const mensaje = document.getElementById("mensaje");
       const listaUsuarios = document.getElementById("listaUsuarios");
+
       formulario.addEventListener("submit", async function (evento) {
         evento.preventDefault();
-        const nombre = document.getElementById("nombre").value;
-        const edad = document.getElementById("edad").value;
-        const correo = document.getElementById("correo").value;
+
+        const nombre = document.getElementById("nombre").value.trim();
+        const edad = Number(document.getElementById("edad").value);
+        const correo = document.getElementById("correo").value.trim().toLowerCase();
         const password = document.getElementById("password").value;
+
+        if (!nombre || edad < 1 || edad > 100) {
+          mensaje.style.color = "red";
+          mensaje.textContent = "Ingresa un nombre válido y una edad entre 1 y 100 años";
+          return;
+        }
+
         const datosUsuario = {
           nombre,
           edad,
           correo,
           password,
         };
+
         try {
           const respuesta = await fetch("/api/usuarios", {
             method: "POST",
@@ -117,11 +131,17 @@
             body: JSON.stringify(datosUsuario),
           });
           const resultado = await respuesta.json();
+
           if (respuesta.ok) {
             mensaje.style.color = "green";
             mensaje.textContent = resultado.mensaje;
             formulario.reset();
+            document.getElementById("nombre").focus();
             cargarUsuarios();
+
+            setTimeout(() => {
+              mensaje.textContent = "";
+            }, 4000);
           } else {
             mensaje.style.color = "red";
             mensaje.textContent = resultado.mensaje;
@@ -131,6 +151,7 @@
           mensaje.textContent = "Error al conectar con el servidor";
         }
       });
+
       async function cargarUsuarios() {
         try {
           const respuesta = await fetch("/api/usuarios");
@@ -139,18 +160,23 @@
           usuarios.forEach((usuario) => {
             const div = document.createElement("div");
             div.className = "usuario";
-            div.innerHTML = `
-      <strong>${usuario.nombre}</strong><br>
-      Edad: ${usuario.edad}<br>
-      Correo: ${usuario.correo}<br>
-      Fecha: ${usuario.fecha_registro}
-      `;
+            const titulo = document.createElement("strong");
+            titulo.textContent = usuario.nombre;
+            div.append(titulo);
+            [
+              `Edad: ${usuario.edad}`,
+              `Correo: ${usuario.correo}`,
+              `Fecha: ${usuario.fecha_registro}`,
+            ].forEach((texto) => {
+              div.append(document.createElement("br"), texto);
+            });
             listaUsuarios.appendChild(div);
           });
         } catch (error) {
           listaUsuarios.innerHTML = "No se pudieron cargar los usuarios";
         }
       }
+
       cargarUsuarios();
     </script>
   </body>
